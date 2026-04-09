@@ -104,7 +104,15 @@ export function Header({ onToggleSidebar, isSidebarOpen }: HeaderProps) {
    */
   const handleProfile = () => {
     setIsMenuOpen(false);
-    router.push('/(authenticated)/profile');
+    router.push('/profile');
+  };
+
+  /**
+   * Handle navigation for dropdown items
+   */
+  const handleDropdownNavigate = (path: string) => {
+    setIsMenuOpen(false);
+    router.push(path as any);
   };
 
   /**
@@ -112,7 +120,7 @@ export function Header({ onToggleSidebar, isSidebarOpen }: HeaderProps) {
    * Navigates to login page
    */
   const handleLogin = () => {
-    router.push('/(public)/login');
+    router.push('/login');
   };
 
   return (
@@ -142,12 +150,7 @@ export function Header({ onToggleSidebar, isSidebarOpen }: HeaderProps) {
         </Pressable>
         
         {/* App Logo and Name */}
-        <View className="flex-row items-center gap-2">
-          <Image
-            source={require('@/assets/images/icon.png')}
-            resizeMode="contain"
-            style={{ height: 32, width: 32, borderRadius: 8 }}
-          />
+        <View className="">
           <Text className="font-poppins text-xl font-semibold text-brand-primary">
             SIRE TECH
           </Text>
@@ -155,7 +158,7 @@ export function Header({ onToggleSidebar, isSidebarOpen }: HeaderProps) {
       </View>
 
       {/* Center Section: Navigation Links - Only visible on large screens (hidden lg:flex) */}
-      <View className="hidden flex-1 flex-row items-center justify-center gap-6 lg:flex">
+      <View className="hidden flex-1 flex-row items-center justify-center gap-6 lg:flex h-full">
         {PUBLIC_NAV_ITEMS.map((item) => {
           const normalize = (p: string) =>
             (p || '')
@@ -178,15 +181,18 @@ export function Header({ onToggleSidebar, isSidebarOpen }: HeaderProps) {
             <Link key={item.href} href={item.href} asChild>
               <Pressable
                 accessibilityRole="button"
-                className={`px-3 py-2 rounded-lg ${
-                  isActive
-                    ? 'bg-brand-tint'
-                    : 'bg-transparent'
+                className={`flex-row items-center gap-x-1 px-1 py-4 ${
+                  isActive ? 'active-nav-link' : ''
                 }`}>
+                <MaterialIcons
+                  name={item.icon}
+                  size={18}
+                  color={isActive ? '#7b1c1c' : colorScheme === 'dark' ? '#e5e7eb' : '#374151'}
+                />
                 <Text
-                  className={`font-inter text-sm ${
+                  className={`font-inter text-sm uppercase font-semibold ${
                     isActive
-                      ? 'text-brand-primary font-semibold'
+                      ? 'text-brand-primary'
                       : 'text-gray-700 dark:text-gray-200'
                   }`}>
                   {item.label}
@@ -195,66 +201,6 @@ export function Header({ onToggleSidebar, isSidebarOpen }: HeaderProps) {
             </Link>
           );
         })}
-        
-        {/* Authenticated Navigation Links - Only visible when authenticated */}
-        {user && (
-          <>
-            <Link href="/(authenticated)/projects" asChild>
-              <Pressable
-                accessibilityRole="button"
-                className={`px-3 py-2 rounded-lg ${
-                  pathname?.includes('/projects')
-                    ? 'bg-brand-tint'
-                    : 'bg-transparent'
-                }`}>
-                <Text
-                  className={`font-inter text-sm ${
-                    pathname?.includes('/projects')
-                      ? 'text-brand-primary font-semibold'
-                      : 'text-gray-700 dark:text-gray-200'
-                  }`}>
-                  Projects
-                </Text>
-              </Pressable>
-            </Link>
-            <Link href="/(authenticated)/quotations" asChild>
-              <Pressable
-                accessibilityRole="button"
-                className={`px-3 py-2 rounded-lg ${
-                  pathname?.includes('/quotations')
-                    ? 'bg-brand-tint'
-                    : 'bg-transparent'
-                }`}>
-                <Text
-                  className={`font-inter text-sm ${
-                    pathname?.includes('/quotations')
-                      ? 'text-brand-primary font-semibold'
-                      : 'text-gray-700 dark:text-gray-200'
-                  }`}>
-                  Quotations
-                </Text>
-              </Pressable>
-            </Link>
-            <Link href="/(authenticated)/invoices" asChild>
-              <Pressable
-                accessibilityRole="button"
-                className={`px-3 py-2 rounded-lg ${
-                  pathname?.includes('/invoices')
-                    ? 'bg-brand-tint'
-                    : 'bg-transparent'
-                }`}>
-                <Text
-                  className={`font-inter text-sm ${
-                    pathname?.includes('/invoices')
-                      ? 'text-brand-primary font-semibold'
-                      : 'text-gray-700 dark:text-gray-200'
-                  }`}>
-                  Invoices
-                </Text>
-              </Pressable>
-            </Link>
-          </>
-        )}
       </View>
 
       {/* Right Section: Login Button or User Menu */}
@@ -310,7 +256,7 @@ export function Header({ onToggleSidebar, isSidebarOpen }: HeaderProps) {
                   {/* View Profile Button */}
                   <Pressable
                     onPress={handleProfile}
-                    className="flex-row items-center gap-2 rounded-lg px-2 py-2 hover:bg-brand-tint dark:hover:bg-gray-800">
+                    className="flex-row items-center gap-2 rounded-lg px-2 py-2 active:bg-gray-100 dark:active:bg-gray-800">
                     <MaterialIcons
                       name="manage-accounts"
                       size={20}
@@ -320,13 +266,55 @@ export function Header({ onToggleSidebar, isSidebarOpen }: HeaderProps) {
                       View Profile
                     </Text>
                   </Pressable>
+
+                  {/* Projects Link */}
+                  <Pressable
+                    onPress={() => handleDropdownNavigate('/projects')}
+                    className="mt-1 flex-row items-center gap-2 rounded-lg px-2 py-2 active:bg-gray-100 dark:active:bg-gray-800">
+                    <MaterialIcons
+                      name="folder"
+                      size={20}
+                      color={colorScheme === 'dark' ? '#f3f4f6' : '#111827'}
+                    />
+                    <Text className="font-inter text-sm text-gray-700 dark:text-gray-200">
+                      Projects
+                    </Text>
+                  </Pressable>
+
+                  {/* Quotations Link */}
+                  <Pressable
+                    onPress={() => handleDropdownNavigate('/quotations')}
+                    className="mt-1 flex-row items-center gap-2 rounded-lg px-2 py-2 active:bg-gray-100 dark:active:bg-gray-800">
+                    <MaterialIcons
+                      name="request-quote"
+                      size={20}
+                      color={colorScheme === 'dark' ? '#f3f4f6' : '#111827'}
+                    />
+                    <Text className="font-inter text-sm text-gray-700 dark:text-gray-200">
+                      Quotations
+                    </Text>
+                  </Pressable>
+
+                  {/* Invoices Link */}
+                  <Pressable
+                    onPress={() => handleDropdownNavigate('/invoices')}
+                    className="mt-1 flex-row items-center gap-2 rounded-lg px-2 py-2 active:bg-gray-100 dark:active:bg-gray-800">
+                    <MaterialIcons
+                      name="receipt"
+                      size={20}
+                      color={colorScheme === 'dark' ? '#f3f4f6' : '#111827'}
+                    />
+                    <Text className="font-inter text-sm text-gray-700 dark:text-gray-200">
+                      Invoices
+                    </Text>
+                  </Pressable>
                   
                   {/* Logout Button */}
                   <Pressable
                     onPress={handleLogout}
-                    className="mt-2 flex-row items-center gap-2 rounded-lg px-2 py-2 hover:bg-brand-tint dark:hover:bg-gray-800">
+                    className="mt-2 flex-row items-center gap-2 rounded-lg px-2 py-2 active:bg-gray-100 dark:active:bg-gray-800 border-t border-gray-100 dark:border-gray-800 pt-2">
                     <MaterialIcons name="logout" size={20} color="#a33c3c" />
-                    <Text className="font-inter text-sm text-brand-accent">Logout</Text>
+                    <Text className="font-inter text-sm text-brand-accent font-semibold">Logout</Text>
                   </Pressable>
                 </View>
               </View>
@@ -338,4 +326,3 @@ export function Header({ onToggleSidebar, isSidebarOpen }: HeaderProps) {
     </>
   );
 }
-

@@ -1,7 +1,5 @@
-import { View, Text, TouchableOpacity, ScrollView, ImageBackground, useWindowDimensions, ActivityIndicator, FlatList } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, ImageBackground, useWindowDimensions, ActivityIndicator, FlatList,Image } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { useGetActiveServices } from '@/tanstack/useServices';
 import { useMemo } from 'react';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -28,7 +26,7 @@ export default function LandingPage() {
   const getHeroHeight = () => {
     if (width < 640) {
       // Mobile
-      return height * 0.5;
+      return height * 0.6;
     } else if (width < 1024) {
       // Tablet
       return height * 0.6;
@@ -110,17 +108,16 @@ export default function LandingPage() {
 
   return (
     <ScrollView className="flex-1 bg-white">
+
       {/* Hero Section with Background Image */}
       <ImageBackground
-        source={require('@/assets/images/Boao Forum For Asia Technology Blue Advertising Background Backgrounds _ PSD Free Download - Pikbest.jpeg')}
+        source={require('@/assets/images/HeroBackground.jpeg')}
         resizeMode="cover"
         style={{
           width: '100%',
-          height: heroHeight,
-          justifyContent: 'center',
-          alignItems: 'center',
+          height: heroHeight
         }}
-        className="relative"
+        className="relative flex items-start justify-center"
       >
         {/* Dark overlay for better text readability */}
         <View 
@@ -130,126 +127,116 @@ export default function LandingPage() {
             left: 0, 
             right: 0, 
             bottom: 0, 
-            backgroundColor: 'rgba(0, 0, 0, 0.4)' 
+            backgroundColor: 'rgba(0, 0, 0, 0.8)' 
           }}
         />
         
         {/* Hero Content */}
-        <View className="px-6 py-8 items-center justify-center" style={{ zIndex: 1 }}>
-          {/* Big Heading */}
-          <ThemedText 
-            type="title" 
-            className="text-4xl md:text-5xl lg:text-6xl font-poppins font-bold text-white mb-4 text-center"
-            style={{ 
-              color: '#ffffff',
-              textShadowColor: 'rgba(0, 0, 0, 0.75)', 
-              textShadowOffset: { width: 0, height: 2 }, 
-              textShadowRadius: 4 
-            }}
-          >
-            Welcome to SIRE TECH
-          </ThemedText>
-          
-          {/* Small Subheading */}
-          <ThemedText 
-            className="text-lg md:text-xl lg:text-2xl font-inter text-white mb-8 text-center max-w-2xl"
-            style={{ 
-              color: '#ffffff',
-              textShadowColor: 'rgba(0, 0, 0, 0.5)', 
-              textShadowOffset: { width: 0, height: 1 }, 
-              textShadowRadius: 3 
-            }}
-          >
-            Innovative technology solutions for your business needs.
-          </ThemedText>
+        <View className="p-5 ">
+           
+          {/* word content  */}
+          <View className="max-w-lg xl:max-w-xl space-y-4">
+
+            <Text className="text-brand-soft text-sm md:text-xl  font-semibold  md:font-bold">BUILT FOR FUTURE</Text>
+
+            <View className="text-white text-3xl sm:text-4xl md:text-5xl font-extrabold">Innovative Tech solutions for  Tomorrow's Business</View>
+
+            <View className="text-slate-200 text-xs md:text-base">
+              Empowering your growth with cutting-edge softwear and AI automation.
+              We architect digital sanctuaries that drive efficiency and scale
+            </View>
+            
+            {/* buttons */}
+            <View className="max-w-sm md:flex md:flex-row md:gap-x-3 space-y-3">
+
+              <TouchableOpacity className="bg-brand-primary rounded-xl py-2 px-3 text-white">Get Started</TouchableOpacity>
+
+              <TouchableOpacity className="text-slate-300 border-2 border-slate-200 rounded-xl  py-2 px-3">View Our Work</TouchableOpacity>
+
+            </View>
+
+          </View>
+
+          {/* image */}
+          <View className="">                                               
+                                                                                                                        
+          </View>   
           
         </View>
+
       </ImageBackground>
 
-      {/* Rest of the content */}
-      <ThemedView className="px-6 py-12">
-
-        {/* Services Section */}
-        <View className="mb-12">
-          <ThemedText type="subtitle" className="text-2xl font-poppins font-semibold text-black mb-4 text-center">
-            Our Services
-          </ThemedText>
-          <ThemedText className="text-base font-inter text-gray-700 mb-6 text-center">
-            We offer a wide range of technology solutions tailored to your business needs.
-          </ThemedText>
-          
-          {/* Services Grid */}
-          {isLoadingServices && (
-            <FlatList
-              key={`skeleton-${gridColumns}`}
-              data={Array.from({ length: 6 })}
-              numColumns={gridColumns}
-              keyExtractor={(_, index) => `skeleton-${index}`}
-              renderItem={() => {
-                const itemWidth = gridColumns === 1 ? '100%' : gridColumns === 2 ? '48%' : '31%';
-                return (
-                  <View style={{ width: itemWidth }}>
-                    <ServiceSkeleton />
-                  </View>
-                );
-              }}
-              scrollEnabled={false}
-              columnWrapperStyle={gridColumns > 1 ? { justifyContent: 'space-between' } : undefined}
-              contentContainerStyle={{ gap: 16 }}
-            />
-          )}
-          
-          {servicesError && (
-            <View className="items-center justify-center py-8">
-              <MaterialIcons name="error-outline" size={48} color="#9ca3af" />
-              <Text className="font-inter text-base text-gray-600 mt-4 text-center">
-                Unable to load services at this time.
-              </Text>
-            </View>
-          )}
-          
-          {services.length === 0 && !isLoadingServices && !servicesError && (
-            <View className="items-center justify-center py-8">
-              <MaterialIcons name="business-center" size={48} color="#9ca3af" />
-              <Text className="font-inter text-base text-gray-600 mt-4 text-center">
-                No services available at this time.
-              </Text>
-            </View>
-          )}
-          
-          {services.length > 0 && (
-            <FlatList
-              key={`services-${gridColumns}`}
-              data={services}
-              numColumns={gridColumns}
-              keyExtractor={keyExtractor}
-              renderItem={renderServiceItem}
-              scrollEnabled={false}
-              columnWrapperStyle={gridColumns > 1 ? { justifyContent: 'space-between' } : undefined}
-              contentContainerStyle={{ gap: 16 }}
-            />
-          )}
-        </View>
-
-        {/* Quick Links */}
-        <View className="flex-row gap-4">
-          <TouchableOpacity
-            onPress={() => router.push('/(public)/about')}
-            className="flex-1 bg-gray-50 px-4 py-3 rounded-xl">
-            <Text className="text-center font-inter font-semibold text-base text-gray-700">
-              About Us
+      {/* Services Section */}
+      <View className="p-5">
+        <Text className="text-2xl font-poppins font-semibold text-black mb-4 text-center">
+          Our Services
+        </Text>
+        <Text className="text-base font-inter text-gray-700 mb-6 text-center">
+          We offer a wide range of technology solutions tailored to your business needs.
+        </Text>
+        
+        {/* Services Grid */}
+        {isLoadingServices && (
+          <FlatList
+            key={`skeleton-${gridColumns}`}
+            data={Array.from({ length: 6 })}
+            numColumns={gridColumns}
+            keyExtractor={(_, index) => `skeleton-${index}`}
+            renderItem={() => {
+              const itemWidth = gridColumns === 1 ? '100%' : gridColumns === 2 ? '48%' : '31%';
+              return (
+                <View style={{ width: itemWidth }}>
+                  <ServiceSkeleton />
+                </View>
+              );
+            }}
+            scrollEnabled={false}
+            columnWrapperStyle={gridColumns > 1 ? { justifyContent: 'space-between' } : undefined}
+            contentContainerStyle={{ gap: 16 }}
+          />
+        )}
+        
+        {servicesError && (
+          <View className="items-center justify-center py-8">
+            <MaterialIcons name="error-outline" size={48} color="#9ca3af" />
+            <Text className="font-inter text-base text-gray-600 mt-4 text-center">
+              Unable to load services at this time.
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => router.push('/(public)/contact')}
-            className="flex-1 bg-gray-50 px-4 py-3 rounded-xl">
-            <Text className="text-center font-inter font-semibold text-base text-gray-700">
-              Contact
+          </View>
+        )}
+        
+        {services.length === 0 && !isLoadingServices && !servicesError && (
+          <View className="items-center justify-center py-8">
+            <MaterialIcons name="business-center" size={48} color="#9ca3af" />
+            <Text className="font-inter text-base text-gray-600 mt-4 text-center">
+              No services available at this time.
             </Text>
-          </TouchableOpacity>
-        </View>
-      </ThemedView>
+          </View>
+        )}
+        
+        {services.length > 0 && (
+          <FlatList
+            key={`services-${gridColumns}`}
+            data={services}
+            numColumns={gridColumns}
+            keyExtractor={keyExtractor}
+            renderItem={renderServiceItem}
+            scrollEnabled={false}
+            columnWrapperStyle={gridColumns > 1 ? { justifyContent: 'space-between' } : undefined}
+            contentContainerStyle={{ gap: 16 }}
+          />
+        )}
+      </View>
+
+      {/* mission */}
+      <View></View>
+
+      {/* Trusted by Industry */}
+      <View></View>
+
+      {/* CTA */}
+      <View></View>
+
     </ScrollView>
   );
 }
-
