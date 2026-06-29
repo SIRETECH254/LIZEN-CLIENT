@@ -149,11 +149,15 @@ export function Header({ onToggleSidebar, isSidebarOpen }: HeaderProps) {
           />
         </Pressable>
         
-        {/* App Logo and Name */}
-        <View className="">
-          <Text className="font-poppins text-xl font-semibold text-brand-primary">
-            SIRE TECH
-          </Text>
+        {/* App Logo */}
+        <View className="h-12 w-36 justify-center" >
+          <Image
+            source={require('@/assets/logo/LIZEN_LOGO.png')}
+            className="h-full w-full"
+            style={{height:50 ,width:50}}
+            resizeMode="contain"
+            accessibilityLabel="LIZEN"
+          />
         </View>
       </View>
 
