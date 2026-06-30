@@ -23,7 +23,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/logo/LIZEN_LOGO.svg"
+      "favicon": "./assets/logo/LIZEN_LOGO.png"
     },
     "plugins": [
       "expo-router",
