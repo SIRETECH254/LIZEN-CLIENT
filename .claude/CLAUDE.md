@@ -278,6 +278,156 @@ Detailed documentation lives in `/doc/`:
 | `contact/` | Messages List, Message Detail |
 | `notifications/` | Notifications List, Notification Detail |
 
+### Documentation Update Rule
+
+> **Every time a page changes — imports, state, functions, API calls, UI structure, navigation — its `/doc/page/` documentation file must be updated in the same task.**  
+> Treat the doc file as part of the screen, not a separate artifact. A code change without a doc update is incomplete.
+
+---
+
+### Page Documentation Template
+
+All screen docs follow this structure (based on `doc/page/auth/LOGIN_DOCUMENTATION.md`). Use it when writing a new doc or auditing an existing one.
+
+```
+# <Screen Name> Documentation
+
+## Table of Contents
+- [Imports](#imports)
+- [Context and State Management](#context-and-state-management)
+- [Form State](#form-state)              ← omit if screen has no form
+- [Functions Involved](#functions-involved)
+- [API Integration](#api-integration)
+- [UI Structure](#ui-structure)
+- [Planned Layout](#planned-layout)
+- [Sketch Wireframe](#sketch-wireframe)
+- [Form Inputs](#form-inputs)           ← omit if screen has no form
+- [Error Handling](#error-handling)
+- [Navigation Flow](#navigation-flow)
+- [Future Enhancements](#future-enhancements)
+
+---
+
+## Imports
+​```tsx
+// Full import block copied from the screen file
+​```
+
+---
+
+## Context and State Management
+
+### Context
+List each context hook used. For each one:
+- Hook call signature
+- Which values/functions are destructured and why
+
+### TanStack Query
+List each query/mutation hook. For each one:
+- Hook name + source file
+- Query key
+- What data it returns / what side effect it triggers
+
+### Redux
+List any Redux selectors used directly (rare — most Redux access goes through AuthContext).
+
+---
+
+## Form State
+*(Skip this section if the screen has no form.)*
+
+For each `useState` field:
+- **Field name** — type and purpose
+​```tsx
+const [fieldName, setFieldName] = useState<Type>(initialValue)
+​```
+
+---
+
+## Functions Involved
+
+For each handler / derived value:
+### `functionName()`
+**Purpose:** one-sentence description.
+**Process:**
+1. Step 1
+2. Step 2
+**Implementation:**
+​```tsx
+// function body
+​```
+
+---
+
+## API Integration
+*(Skip this section if the screen is read-only / uses only TanStack hooks with no mutation.)*
+
+For each endpoint called:
+### `METHOD /path`
+**Interface** — TypeScript type for the payload  
+**Payload** — JSON example  
+**Response** — JSON example with all fields  
+**Contract** — which key in `data` holds the payload  
+**Error handling** — how API errors surface
+
+---
+
+## UI Structure
+Describe the shell layout: scroll container, keyboard-avoiding behaviour, safe-area handling, skeleton states, empty states, error banners.
+
+---
+
+## Planned Layout
+ASCII box diagram of the visual stack (top → bottom).
+​```
+┌──────────────────┐
+│  Section label   │
+├──────────────────┤
+│  Another section │
+└──────────────────┘
+​```
+
+---
+
+## Sketch Wireframe
+More detailed ASCII wireframe showing actual content (labels, inputs, buttons).
+
+---
+
+## Form Inputs
+*(Skip this section if the screen has no form.)*
+
+For each interactive input:
+### `Field Label`
+**Purpose:** what value it captures.  
+**Config:** relevant props (keyboardType, autoCapitalize, secureTextEntry, etc.).  
+**Implementation:**
+​```tsx
+// JSX block
+​```
+
+---
+
+## Error Handling
+- How API errors reach the UI (context, TanStack `error`, local state).
+- What the user sees (banner, inline message, toast).
+- Client-side validation rules.
+- How errors clear (on input change, on retry, on navigation).
+
+---
+
+## Navigation Flow
+- Route path for this screen.
+- How the user arrives here (from which screens / conditions).
+- Where successful actions navigate to.
+- Secondary / back navigation.
+
+---
+
+## Future Enhancements
+Bullet list of known gaps, planned improvements, or deferred features.
+```
+
 ---
 
 ## Commands
