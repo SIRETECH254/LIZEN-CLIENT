@@ -4,8 +4,8 @@ import { useRouter } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { Alert } from '@/components/ui/Alert';
-import { Badge } from '@/components/ui/Badge';
 import { Loading } from '@/components/ui/Loading';
+import StatusBadge from '@/components/ui/StatusBadge';
 import { ThemedView } from '@/components/themed-view';
 import { formatCurrency, formatDate } from '@/utils';
 import { useAuth } from '@/contexts/AuthContext';
@@ -39,63 +39,6 @@ export default function QuotationsPage() {
     (error as any)?.response?.data?.message ??
     (error as Error)?.message ??
     'Failed to load quotations';
-
-  const getStatusVariant = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'accepted':
-        return 'success';
-      case 'sent':
-        return 'info';
-      case 'pending':
-        return 'warning';
-      case 'rejected':
-        return 'error';
-      case 'converted':
-        return 'default';
-      case 'draft':
-        return 'default';
-      default:
-        return 'default';
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'accepted':
-        return 'check-circle';
-      case 'sent':
-        return 'send';
-      case 'pending':
-        return 'hourglass-empty';
-      case 'rejected':
-        return 'cancel';
-      case 'converted':
-        return 'transform';
-      case 'draft':
-        return 'draft';
-      default:
-        return 'description';
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'accepted':
-        return '#059669';
-      case 'sent':
-        return '#2563eb';
-      case 'pending':
-        return '#f59e0b';
-      case 'rejected':
-        return '#dc2626';
-      case 'converted':
-        return '#6b7280';
-      case 'draft':
-        return '#6b7280';
-      default:
-        return '#6b7280';
-    }
-  };
 
   const handleQuotationPress = (quotationId: string) => {
     router.push(`/(authenticated)/quotations/${quotationId}`);
@@ -208,18 +151,7 @@ export default function QuotationsPage() {
                       {/* Status Badge */}
                       <View className="flex-row items-center gap-2 flex-wrap">
                         {status ? (
-                          <Badge
-                            variant={getStatusVariant(status)}
-                            size="sm"
-                            icon={
-                              <MaterialIcons
-                                name={getStatusIcon(status) as any}
-                                size={14}
-                                color={getStatusColor(status)}
-                              />
-                            }>
-                            {status.replace('_', ' ').toUpperCase()}
-                          </Badge>
+                          <StatusBadge status={status} type="quotation-status" />
                         ) : null}
                       </View>
 

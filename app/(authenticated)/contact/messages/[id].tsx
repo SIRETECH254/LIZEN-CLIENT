@@ -4,8 +4,8 @@ import { useLocalSearchParams } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { Alert } from '@/components/ui/Alert';
-import { Badge } from '@/components/ui/Badge';
 import { Loading } from '@/components/ui/Loading';
+import StatusBadge from '@/components/ui/StatusBadge';
 import { ThemedView } from '@/components/themed-view';
 import { formatDate } from '@/utils';
 import { useGetMessage } from '@/tanstack/useContact';
@@ -29,19 +29,6 @@ export default function ContactMessageDetailPage() {
     if (messageData?.status) return String(messageData.status);
     if (messageData?.read || messageData?.isRead || messageData?.readAt) return 'read';
     return 'unread';
-  };
-
-  const getStatusVariant = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'read':
-        return 'success';
-      case 'unread':
-        return 'warning';
-      case 'archived':
-        return 'default';
-      default:
-        return 'default';
-    }
   };
 
   const replies = useMemo(() => {
@@ -105,9 +92,7 @@ export default function ContactMessageDetailPage() {
               {subject}
             </Text>
             <View className="flex-row items-center gap-2 flex-wrap">
-              <Badge variant={getStatusVariant(status)} size="md">
-                {status.toUpperCase()}
-              </Badge>
+              <StatusBadge status={status} type="contact-status" />
               {createdAt ? (
                 <Text className="font-inter text-sm text-gray-500 dark:text-gray-400">
                   • {formatDate(createdAt)}

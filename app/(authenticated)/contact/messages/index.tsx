@@ -4,8 +4,8 @@ import { useRouter } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { Alert } from '@/components/ui/Alert';
-import { Badge } from '@/components/ui/Badge';
 import { Loading } from '@/components/ui/Loading';
+import StatusBadge from '@/components/ui/StatusBadge';
 import { ThemedView } from '@/components/themed-view';
 import { formatDate } from '@/utils';
 import { useGetMyMessages } from '@/tanstack/useContact';
@@ -28,45 +28,6 @@ export default function ContactMessagesPage() {
     if (message?.status) return String(message.status);
     if (message?.read || message?.isRead || message?.readAt) return 'read';
     return 'unread';
-  };
-
-  const getStatusVariant = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'read':
-        return 'success';
-      case 'unread':
-        return 'warning';
-      case 'archived':
-        return 'default';
-      default:
-        return 'default';
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'read':
-        return 'mark-email-read';
-      case 'unread':
-        return 'mark-email-unread';
-      case 'archived':
-        return 'archive';
-      default:
-        return 'mail-outline';
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'read':
-        return '#059669';
-      case 'unread':
-        return '#f59e0b';
-      case 'archived':
-        return '#6b7280';
-      default:
-        return '#6b7280';
-    }
   };
 
   const handleMessagePress = (messageId: string) => {
@@ -139,18 +100,7 @@ export default function ContactMessagesPage() {
 
                       {/* Status Badge */}
                       <View className="flex-row items-center gap-2 flex-wrap">
-                        <Badge
-                          variant={getStatusVariant(status)}
-                          size="sm"
-                          icon={
-                            <MaterialIcons
-                              name={getStatusIcon(status) as any}
-                              size={14}
-                              color={getStatusColor(status)}
-                            />
-                          }>
-                          {status.toUpperCase()}
-                        </Badge>
+                        <StatusBadge status={status} type="contact-status" />
                       </View>
 
                       {/* Preview */}

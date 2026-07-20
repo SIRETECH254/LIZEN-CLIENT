@@ -6,6 +6,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Loading } from '@/components/ui/Loading';
+import StatusBadge from '@/components/ui/StatusBadge';
 import { ThemedView } from '@/components/themed-view';
 import { getInitials, formatDate } from '@/utils';
 import { useGetProject } from '@/tanstack/useProjects';
@@ -31,66 +32,6 @@ export default function ProjectDetailPage() {
     (error as any)?.response?.data?.message ??
     (error as Error)?.message ??
     'Failed to load project details';
-
-  const getStatusVariant = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'completed':
-        return 'success';
-      case 'in_progress':
-        return 'info';
-      case 'on_hold':
-        return 'warning';
-      case 'cancelled':
-        return 'error';
-      default:
-        return 'default';
-    }
-  };
-
-  const getPriorityVariant = (priority: string) => {
-    switch (priority?.toLowerCase()) {
-      case 'urgent':
-        return 'error';
-      case 'high':
-        return 'warning';
-      case 'medium':
-        return 'info';
-      case 'low':
-        return 'default';
-      default:
-        return 'default';
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'completed':
-        return 'check-circle';
-      case 'in_progress':
-        return 'play-circle-filled';
-      case 'on_hold':
-        return 'pause-circle-filled';
-      case 'cancelled':
-        return 'cancel';
-      default:
-        return 'schedule';
-    }
-  };
-
-  const getPriorityIcon = (priority: string) => {
-    switch (priority?.toLowerCase()) {
-      case 'urgent':
-        return 'priority-high';
-      case 'high':
-        return 'arrow-upward';
-      case 'medium':
-        return 'remove';
-      case 'low':
-        return 'arrow-downward';
-      default:
-        return 'remove';
-    }
-  };
 
   const handleAttachAssets = () => {
     router.push(`/(authenticated)/projects/${projectId}/attach-assets`);
@@ -142,50 +83,10 @@ export default function ProjectDetailPage() {
             </Text>
             <View className="flex-row items-center gap-2 flex-wrap">
               {project.status ? (
-                <Badge
-                  variant={getStatusVariant(project.status)}
-                  size="md"
-                  icon={
-                    <MaterialIcons
-                      name={getStatusIcon(project.status) as any}
-                      size={16}
-                      color={
-                        project.status === 'completed'
-                          ? '#059669'
-                          : project.status === 'in_progress'
-                          ? '#2563eb'
-                          : project.status === 'on_hold'
-                          ? '#f59e0b'
-                          : project.status === 'cancelled'
-                          ? '#dc2626'
-                          : '#6b7280'
-                      }
-                    />
-                  }>
-                  {project.status.replace('_', ' ').toUpperCase()}
-                </Badge>
+                <StatusBadge status={project.status} type="project-status" />
               ) : null}
               {project.priority ? (
-                <Badge
-                  variant={getPriorityVariant(project.priority)}
-                  size="md"
-                  icon={
-                    <MaterialIcons
-                      name={getPriorityIcon(project.priority) as any}
-                      size={16}
-                      color={
-                        project.priority === 'urgent'
-                          ? '#dc2626'
-                          : project.priority === 'high'
-                          ? '#f59e0b'
-                          : project.priority === 'medium'
-                          ? '#2563eb'
-                          : '#6b7280'
-                      }
-                    />
-                  }>
-                  {project.priority.toUpperCase()}
-                </Badge>
+                <StatusBadge status={project.priority} type="priority-status" />
               ) : null}
             </View>
           </View>
@@ -393,18 +294,10 @@ export default function ProjectDetailPage() {
                         <Text className="font-inter text-base font-semibold text-gray-900 dark:text-gray-100">
                           {milestone.title || 'Milestone'}
                         </Text>
-                        <Badge
-                          variant={isCompleted ? 'success' : 'default'}
-                          size="sm"
-                          icon={
-                            <MaterialIcons
-                              name={isCompleted ? 'check-circle' : 'schedule'}
-                              size={14}
-                              color={isCompleted ? '#059669' : '#6b7280'}
-                            />
-                          }>
-                          {isCompleted ? 'Completed' : 'Pending'}
-                        </Badge>
+                        <StatusBadge
+                          status={isCompleted ? 'COMPLETED' : 'PENDING'}
+                          type="project-status"
+                        />
                       </View>
                     {milestone.description ? (
                       <Text className="font-inter text-sm text-gray-600 dark:text-gray-400">

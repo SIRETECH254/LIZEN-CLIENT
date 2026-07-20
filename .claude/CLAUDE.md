@@ -162,27 +162,59 @@ Environment variable: `EXPO_PUBLIC_API_URL` (set in `.env`) is the backend base 
 
 ---
 
-### Badge Component (`components/ui/Badge.tsx`)
+### StatusBadge Component (`components/ui/StatusBadge.tsx`) — Primary Badge for All Screens
 
-The `<Badge>` component is the standard way to render status labels across **all** resource screens (projects, invoices, payments, quotations, contact messages, profile). It accepts a `variant` prop and maps to global CSS utility classes defined in `global.css`.
+`<StatusBadge>` is the **primary badge component** used across all authenticated screens. It derives its own colour, icon, and label text from the `type` and `status` props — no helper functions or manual variant mapping needed.
+
+**Props:**
+- `status: string | boolean` — the raw status value from the API (or a boolean for on/off states)
+- `type?: string` — the domain type key that determines icon + colour logic
+- `className?: string` — optional extra class
+
+**Supported `type` values and where they're used:**
+
+| `type` | Screens | Status values handled |
+|---|---|---|
+| `project-status` | projects list + detail, milestone chips | `PENDING`, `IN_PROGRESS`, `ON_HOLD`, `COMPLETED`, `CANCELLED` |
+| `priority-status` | projects list + detail | `URGENT`, `HIGH`, `MEDIUM`, `LOW` |
+| `invoice-status` | invoices list + detail | `DRAFT`, `SENT`, `PENDING`, `PAID`, `PARTIALLY_PAID`, `OVERDUE`, `CANCELLED` |
+| `payment-status` | invoice detail (payment history) | `UNPAID`, `PENDING`, `PROCESSING`, `PAID`, `COMPLETED`, `PARTIALLY_REFUNDED`, `REFUNDED`, `FAILED`, `CANCELLED` |
+| `quotation-status` | quotations list + detail | `DRAFT`, `PENDING`, `SENT`, `ACCEPTED`, `REJECTED`, `CONVERTED` |
+| `contact-status` | messages list + detail | `UNREAD`, `READ`, `REPLIED`, `ARCHIVED` |
+| `user-status` | profile | boolean — `true` → Active, `false` → Inactive |
+| `verification-status` | profile | boolean — `true` → Verified, `false` → Unverified |
+| `user-role` | profile | `SUPER_ADMIN`, `ADMIN`, `FINANCE`, `PROJECT_MANAGER`, `STAFF`, `CLIENT` |
+| `notification-category` | notifications (future) | `GENERAL`, `PROJECT`, `INVOICE`, `PAYMENT`, `QUOTATION` |
+
+**Usage examples:**
+```tsx
+<StatusBadge status={project.status} type="project-status" />
+<StatusBadge status={project.priority} type="priority-status" />
+<StatusBadge status={invoice.status} type="invoice-status" />
+<StatusBadge status={profile?.isActive ?? false} type="user-status" />
+<StatusBadge status={profile?.emailVerified ?? false} type="verification-status" />
+<StatusBadge status={rolesDisplay} type="user-role" />
+```
+
+StatusBadge is a **default export**: `import StatusBadge from '@/components/ui/StatusBadge'`.
+
+---
+
+### Badge Component (`components/ui/Badge.tsx`) — Semantic / Label Badges
+
+`<Badge>` is used for **non-status labels** where StatusBadge's domain types don't apply — e.g. service name chips in the project detail screen.
 
 | `variant` | Global CSS class | Background | Text color | Typical use |
 |---|---|---|---|---|
-| `success` | `badge-success` | `emerald-100` | `emerald-700` | Completed, Paid, Accepted |
-| `error` | `badge-error` | `brand-accent/10` | `brand-accent` | Failed, Rejected, Overdue |
-| `warning` | *(inline)* | `yellow-100` | `yellow-700` | Pending, In Review |
-| `info` | *(inline)* | `brand-tint` | `black` | Informational, Draft |
-| `default` | *(inline)* | `gray-200` | `gray-700` | Neutral / unknown state |
+| `success` | `badge-success` | `emerald-100` | `emerald-700` | Generic success |
+| `error` | `badge-error` | `brand-accent/10` | `brand-accent` | Generic error |
+| `warning` | *(inline)* | `yellow-100` | `yellow-700` | Generic warning |
+| `info` | *(inline)* | `brand-tint` | `black` | Labels, tags |
+| `default` | *(inline)* | `gray-200` | `gray-700` | Neutral |
 
-**Sizes:** `sm` | `md` (default) | `lg`  
-**Usage example:**
-```tsx
-<Badge variant="success">Completed</Badge>
-<Badge variant="error" size="sm">Rejected</Badge>
-<Badge variant="warning" icon={<Icon />}>Pending</Badge>
-```
+**Sizes:** `sm` | `md` (default) | `lg`
 
-The `badge-success` and `badge-error` variants are defined in `global.css` under `@layer components`. `warning`, `info`, and `default` use inline Tailwind classes inside the component.
+> **Rule:** prefer `StatusBadge` for any status field that has an API-backed enum. Use `Badge` only for free-form labels (service names, categories without a type mapping).
 
 ---
 
@@ -211,13 +243,7 @@ Key reusable classes — prefer these over repeating Tailwind strings:
 
 ---
 
-### Dark / Light Mode
 
-- Use `useColorScheme()` and `useThemeColor()` hooks.
-- Use Tailwind `dark:` variants on all colour classes.
-- **Never** hardcode colours — always use tokens or dark-mode variants.
-
----
 
 ## TypeScript
 
