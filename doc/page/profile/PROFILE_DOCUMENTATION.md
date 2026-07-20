@@ -1,177 +1,322 @@
-## Profile Screen Documentation
+# Profile Screen Documentation
 
-### Table of Contents
+## Table of Contents
 - [Imports](#imports)
-- [Data Sources](#data-sources)
-- [Hooks & State](#hooks--state)
-- [Profile Overview UI](#profile-overview-ui)
-- [Edit Profile UI](#edit-profile-ui)
-- [Change Password UI](#change-password-ui)
-- [Form Fields](#form-fields)
-- [Mutation & Cache Behaviour](#mutation--cache-behaviour)
+- [Context and State Management](#context-and-state-management)
+- [Form State](#form-state)
+- [Functions Involved](#functions-involved)
+- [API Integration](#api-integration)
+- [UI Structure](#ui-structure)
+- [Planned Layout](#planned-layout)
+- [Sketch Wireframe](#sketch-wireframe)
+- [Form Inputs](#form-inputs)
+- [Error Handling](#error-handling)
 - [Navigation Flow](#navigation-flow)
-- [Error & Loading States](#error--loading-states)
 - [Future Enhancements](#future-enhancements)
 
-### Imports
-Both profile screens rely on shared layout, themed helpers and TanStack Query hooks:
-
+## Imports
 ```tsx
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import React, { useMemo } from 'react';
+import { Image, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as ImagePicker from 'expo-image-picker';
-import { useDispatch } from 'react-redux';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
-import { useGetProfile, useUpdateProfile, useChangePassword } from '@/tanstack/useUsers';
-import { useAuth } from '@/contexts/AuthContext';
-import { updateUser } from '@/redux/slices/authSlice';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
+import { Badge } from '@/components/ui/Badge';
 import { Loading } from '@/components/ui/Loading';
-import { getInitials, formatDate, getRoleNames } from '@/utils';
+import { ThemedView } from '@/components/themed-view';
+import { getInitials, formatDate as formatDateUtil, getRoleNames } from '@/utils';
+import { useAuth } from '@/contexts/AuthContext';
+import { useThemeToggle } from '@/hooks/use-theme-toggle';
+import { useGetProfile } from '@/tanstack/useUsers';
 ```
 
-### Data Sources
-- **Primary API**: `GET /api/users/profile` & `PUT /api/users/profile` (see `API_DOCUMENTATION.md`).
-- **TanStack Query hooks**: `useGetProfile()` returns the latest profile payload; `useUpdateProfile()` wraps the update mutation; `useChangePassword()` handles password changes.
-- **Redux/Auth context**: `useAuth()` exposes the persisted auth user shape so the screen can show optimistic values while network requests resolve.
+## Context and State Management
 
-### Hooks & State
-- `useGetProfile()` powers the read view. Response shape: `{ success, data: { user } }`.
-  - Query key: `['user', 'profile']`
-  - Uses `userAPI.getProfile()` endpoint
-- `useUpdateProfile()` handles form submission, invalidates the profile query and logs success.
-  - Mutation function accepts FormData (for avatar) or JSON payload
-  - Invalidates `['user', 'profile']` query on success
-- `useChangePassword()` handles password change with validation.
-  - Mutation function accepts `{ currentPassword, newPassword }`
-- `useAuth()` supplies `user` (for initial values, initials fallback) and `logout()`.
-- `useDispatch()` (Redux) lets the edit screen call `updateUser` once the mutation resolves.
-- Local component state & helpers:
-  - `inlineStatus`: success / error messaging for the edit form.
-  - `firstName`, `lastName`, `phone`: controlled inputs, initialised via `useEffect` whenever `profile` changes.
-  - `avatarUri`: string pointing at the preview image (server-hosted or locally picked).
-  - `avatarFile`: `{ uri, name, type }` payload ready for `FormData` uploads (native only).
-  - `avatarRemoved`: boolean flag that indicates the user cleared their avatar; drives `avatar: null` payloads.
-  - `isBusy`: derived from the mutation's `isPending` flag.
-  - `initials`, `currentAvatar`: memoised fallbacks used across both overview and edit UIs.
+### Context
 
-### Profile Overview UI
-- Overall layout: `ThemedView` with `bg-slate-50 dark:bg-gray-950` background → `ScrollView` with `RefreshControl` for pull-to-refresh.
-- Header section includes:
-  - Circular avatar (image if `user.avatar`, otherwise initials badge with `bg-brand-tint`).
-  - Name display with role and status badges.
-  - "Edit Profile" button.
-- Information cards with `rounded-2xl border border-gray-200 bg-white shadow-sm` styling:
-  - **Contact Information** card: Email, Phone using `ProfileRow` component with MaterialIcons.
-  - **Account Details** card: Role (Badge), Status (Badge), Email Verified (Badge), Created date, Updated date.
-- Uses `Badge` component for role, status, and email verification display.
-- Uses `Alert` component for error messages.
-- Uses `Loading` component for full-screen loading state.
-- Primary CTAs: "Edit Profile" button navigates to `/(authenticated)/profile/edit`; "Change Password" button navigates to `/(authenticated)/profile/change-password` via `useRouter().push`.
-- Loading overlay uses `Loading` component. Errors display inline `Alert` components to keep context on screen.
+#### `Auth`
+- **Hook usage on profile screen:** `const { user } = useAuth();`
+- Provides the persisted Redux user object as a fallback while the network request resolves.
 
-### Edit Profile UI
-- Screen title: "Edit Profile". Uses `KeyboardAvoidingView` + `ScrollView` for mobile ergonomics.
-- Background: `bg-slate-50 dark:bg-gray-950`.
-- Avatar picker block:
-  - Larger avatar size: `h-28 w-28` with `border-4 border-white shadow-md`.
-  - `Pressable` opens the system library via Expo `ImagePicker`.
-  - "Tap to change avatar" text below avatar.
-  - Successful selection updates the preview immediately and stores the file metadata for submission.
-  - A "Remove avatar" CTA appears when an avatar exists (either from the API or a newly picked file). Tapping it clears local state and sends `avatar: null` on save.
-- Form inputs:
-  - `TextInput` for `firstName`, `lastName`, `phone` (phone optional per backend schema).
-  - Email shown but locked for editing (disabled field with `form-input-disabled` styling).
-  - Validation ensures required fields (`firstName`, `lastName`) and basic phone trimming.
-- Action row (aligned to the right):
-  - "Cancel" → `router.back()`.
-  - "Save changes" triggers `useUpdateProfile().mutateAsync`.
-  - Loading state shows `ActivityIndicator` and disables buttons.
-- Uses `Alert` component for status messages.
+#### `TanStack Query`
+- **Hook usage:** `const { data, isLoading, error, refetch, isRefetching } = useGetProfile();`
 
-### Change Password UI
-- Screen title: "Change Password". Uses `KeyboardAvoidingView` + `ScrollView` for mobile ergonomics.
-- Form inputs:
-  - `TextInput` for `currentPassword` (required, secureTextEntry).
-  - `TextInput` for `newPassword` (required, secureTextEntry).
-  - `TextInput` for `confirmPassword` (required, secureTextEntry).
-  - Password visibility toggles for each field using MaterialIcons.
-- Validation:
-  - Required fields: currentPassword, newPassword, confirmPassword.
-  - New password minimum length (6 characters per backend).
-  - Confirm password must match new password.
-  - Current password cannot be same as new password.
-- Action row:
-  - "Cancel" → `router.back()`.
-  - "Change Password" triggers `useChangePassword().mutateAsync`.
-  - Loading state shows `ActivityIndicator` and disables buttons.
-- Success/error messages displayed inline.
+**`useGetProfile` hook (from `tanstack/useUsers.ts`):**
+```tsx
+export const useGetProfile = () => {
+  return useQuery({
+    queryKey: ['user', 'profile'],
+    queryFn: async () => {
+      const response = await userAPI.getProfile();
+      return response.data;
+    },
+    staleTime: 1000 * 60 * 5,  // 5 minutes
+    gcTime: 1000 * 60 * 10,    // 10 minutes
+  });
+};
+```
 
-### Form Fields
-| Field | API Key | Behaviour |
-| --- | --- | --- |
-| First Name | `firstName` | Required. Trimmed before submission. |
-| Last Name | `lastName` | Required. Trimmed before submission. |
-| Email | `email` | Read-only in UI to avoid accidental changes. |
-| Phone | `phone` | Optional. Normalised by trimming whitespace. |
-| Avatar | `avatar` | Tap to pick a new image; native builds send multipart `FormData`, web fetches the blob before append. Removing the avatar sends `avatar: null`. |
-| Current Password | `currentPassword` | Required for password change. |
-| New Password | `newPassword` | Required, minimum 6 characters. |
-| Confirm Password | `confirmPassword` | Required, must match new password. |
+#### `Theme`
+- **Hook usage:** `const { colorScheme } = useThemeToggle();`
+- Drives `MaterialIcons` colour to match the active dark / light theme.
 
-### Mutation & Cache Behaviour
-- On success the mutation handler:
-  - Invalidates `['user', 'profile']` query (handled inside hook).
-  - Dispatches `updateUser(updatedUser)` to refresh Redux/auth state so headers reflect the new avatar and name without a relog.
-  - Shows a success message and navigates back after a short delay.
-- Payload logic:
-  - When `avatarFile` is present the screen builds a `FormData` payload (`firstName`, `lastName`, optional `phone`, `avatar` file).
-  - Web targets fetch the local URI first (to obtain a `Blob`) before appending.
-  - When the user removes the avatar the mutation sends JSON `{ avatar: null, firstName, lastName, phone? }`.
-- On error the inline status block renders the backend message from `error.response?.data?.message`.
+### Form State
 
-### Navigation Flow
-- `/(authenticated)/profile/index.tsx` loads on sidebar "Profile" or header dropdown "View Profile".
-- Pressing "Edit Profile" pushes to `/(authenticated)/profile/edit`.
-- Pressing "Change Password" pushes to `/(authenticated)/profile/change-password`.
-- Successful save pops back to the overview. Cancel also calls `router.back()`.
-- If an unauthenticated user is detected, the parent layout already redirects to login via the `AuthenticatedLayout` guard.
+#### `profile`
+- **Derived profile:** resolved from TanStack Query data with an `useAuth` user fallback.
+```tsx
+const profile = useMemo(() => {
+  return data?.data?.user ?? user ?? null;
+}, [data?.data?.user, user]);
+```
 
-### Error & Loading States
-- Read screen: `Loading` component spinner during initial fetch; inline `Alert` with error styling if the API request fails.
-- Edit screen: disables CTA while submitting; shows inline success/error messages using `Alert` component above the buttons; safe to retry without leaving the screen.
-- Change password screen: disables CTA while submitting; shows inline success/error messages; navigates back on success.
-- Network failures do not mutate stored profile — the UI keeps previous values until a successful response arrives.
+#### `initials`
+- **Avatar initials:** memoised from `firstName`, `lastName`, and email fallback.
+```tsx
+const initials = useMemo(() =>
+  getInitials(profile ? { firstName: profile?.firstName, lastName: profile?.lastName, email: profile?.email } : null),
+[profile]);
+```
 
-### UI Components Used
-- **Badge**: Used for displaying role, status, and email verification status with variants (`success`, `error`, `warning`, `info`).
-- **Alert**: Used for displaying success and error messages with variants (`success`, `error`, `info`).
-- **Loading**: Used for full-screen loading states.
-- **ProfileRow**: Custom component for displaying profile information with icons.
+#### `roleNames`
+- **Role display string:** extracted from the user's `roles` array (or legacy `role` field).
+```tsx
+const roleNames = useMemo(() => getRoleNames(profile), [profile]);
+const rolesDisplay = roleNames.length > 0 ? roleNames.join(', ') : (profile?.role ?? '—');
+```
 
-### Utility Functions
-- **`getInitials(user)`**: Generates user initials from firstName/lastName or email fallback.
-- **`formatDate(dateString)`**: Formats date strings using Intl.DateTimeFormat.
-- **`getRoleNames(user)`**: Extracts role names from user object (supports both old `role` and new `roles` array format).
+#### `errorMessage`
+- **Derived error string:** extracts a human-readable message from the TanStack Query error object.
+```tsx
+const errorMessage =
+  (error as any)?.response?.data?.message ??
+  (error as Error)?.message ??
+  null;
+```
 
-### Future Enhancements
-- Add proper phone number masking and validation.
+## Functions Involved
+
+### `handleEdit()`
+**purpose:** Navigates the user to the edit profile screen.
+
+**function implementation:**
+```tsx
+const handleEdit = () => {
+  router.push('/(authenticated)/profile/edit');
+};
+```
+
+### `formatDate()`
+**purpose:** A local wrapper around the shared `formatDateUtil` utility to format ISO date strings for display.
+
+**function implementation:**
+```tsx
+const formatDate = (value?: string) => formatDateUtil(value);
+```
+
+### `ProfileRow()`
+**purpose:** A file-scoped presentational component that renders a labelled row with an icon and either a plain value or a badge.
+
+**process:**
+1. Renders a `MaterialIcons` icon and a label on the left.
+2. If `badgeContent` is provided, renders it on the right; otherwise renders the `value` string.
+
+**function implementation:**
+```tsx
+function ProfileRow({ label, value, icon, iconColor, badgeContent, valueClassName }: ProfileRowProps) {
+  return (
+    <View className="flex-row items-center justify-between gap-3">
+      <View className="flex-row items-center gap-2">
+        <MaterialIcons name={icon} size={18} color={iconColor} />
+        <Text className="font-inter text-sm text-gray-500 dark:text-gray-400">{label}</Text>
+      </View>
+      {badgeContent ? (
+        badgeContent
+      ) : (
+        <Text className={`text-right font-inter text-base text-gray-900 dark:text-gray-100 ${valueClassName ?? ''}`}>
+          {value ?? '—'}
+        </Text>
+      )}
+    </View>
+  );
+}
+```
+
+## API Integration
+
+### `GET /api/users/profile`
+
+#### Interface
+```tsx
+// No request body — authenticated user derived from Bearer token.
+```
+
+#### Payload
+```
+No payload. Auth is provided via the Authorization header.
+```
+
+#### API
+```typescript
+export const userAPI = {
+  getProfile: () => api.get('/api/users/profile'),
+}
+```
+
+#### TanStack Hook
+```tsx
+export const useGetProfile = () => {
+  return useQuery({
+    queryKey: ['user', 'profile'],
+    queryFn: async () => {
+      const response = await userAPI.getProfile();
+      return response.data;
+    },
+    staleTime: 1000 * 60 * 5,
+    gcTime: 1000 * 60 * 10,
+  });
+};
+```
+
+#### Contract
+`data.data.user` contains the full user object.
+
+#### Response
+```json
+{
+  "success": true,
+  "data": {
+    "user": {
+      "id": "string",
+      "firstName": "string",
+      "lastName": "string",
+      "email": "string",
+      "phone": "string",
+      "avatar": "string",
+      "isActive": true,
+      "emailVerified": true,
+      "roles": [
+        {
+          "_id": "string",
+          "name": "string",
+          "displayName": "string"
+        }
+      ],
+      "createdAt": "string",
+      "updatedAt": "string"
+    }
+  }
+}
+```
+
+#### Token Handling
+No token exchange. The Axios interceptor in `api/config.ts` attaches the `Authorization: Bearer <accessToken>` header automatically.
+
+#### Error Handling
+API errors are caught by TanStack Query and exposed via the `error` field; extracted into `errorMessage` for display.
+
+## UI Structure
+- **Screen shell:** `ThemedView` with `bg-slate-50 dark:bg-gray-950` wrapping a `ScrollView` with `RefreshControl` for pull-to-refresh.
+- **Typography:** `Text` and `ThemedText` with Poppins (headings) and Inter (body) font classes.
+- **Layout helpers:** Stacked `View` containers with `gap-*` utilities; card containers use `rounded-2xl border border-gray-200 bg-white shadow-sm`.
+- **Branding:** `bg-brand-tint` for the initials fallback avatar; `brand-primary` for the edit button and avatar text.
+- **Feedback:** `Loading` component for full-screen loading; inline `Alert` component for API errors; `Badge` component for role, status, and verification state.
+- **Dark mode:** all colours driven by Tailwind dark-mode variants and `colorScheme` from `useThemeToggle`.
+
+## Planned Layout
+```
+┌───────────────────────────────┐
+│         Avatar / Initials     │
+│         Full Name             │
+│     [Role Badge] [Status]     │
+│      [ Edit Profile Btn ]     │
+├───────────────────────────────┤
+│     Inline error (if any)     │
+├───────────────────────────────┤
+│    Contact Information Card   │
+│     Email row                 │
+│     Phone row                 │
+├───────────────────────────────┤
+│    Account Details Card       │
+│     Role row                  │
+│     Status row                │
+│     Email Verified row        │
+│     Created row               │
+│     Updated row               │
+└───────────────────────────────┘
+```
+
+## Sketch Wireframe
+```
+┌───────────────────────────────────────────────┐
+│         White / themed background             │
+│                                               │
+│              [ Avatar / JD ]                  │
+│              Jane Doe                         │
+│           [Client]  [Active]                  │
+│          [ Edit Profile ]                     │
+│                                               │
+│  Contact Information                          │
+│  ✉  Email    client@example.com               │
+│  📞 Phone    +254712345678                    │
+│                                               │
+│  Account Details                              │
+│  ⭐ Role          [Client]                    │
+│  🛡  Status        [Active]                   │
+│  ✔  Email Verified [Verified]                 │
+│  📅 Created        Jan 1, 2025               │
+│  🔄 Updated        Jun 15, 2025              │
+└───────────────────────────────────────────────┘
+```
+
+## Form Inputs
+This screen is read-only — all profile data is displayed, not edited here. Interactive elements are navigation controls only.
+
+### `Edit Profile Button`
+**Purpose**: Opens the edit profile screen where the user can modify their information.
+**Applicable**: Always enabled.
+
+**Input implementation**:
+```tsx
+<Pressable
+  onPress={handleEdit}
+  className="rounded-xl bg-brand-primary px-6 py-3"
+  accessibilityRole="button"
+  accessibilityLabel="Edit profile">
+  <Text className="font-inter text-base font-semibold text-white">
+    Edit Profile
+  </Text>
+</Pressable>
+```
+
+### `Pull-to-Refresh`
+**Purpose**: Re-fetches the profile data from the API.
+**Applicable**: Attached to the `ScrollView` via `RefreshControl`.
+
+**Input implementation**:
+```tsx
+<ScrollView
+  refreshControl={
+    <RefreshControl refreshing={isRefetching} onRefresh={refetch} />
+  }>
+```
+
+## Error Handling
+- TanStack Query's `error` field is extracted into a human-readable `errorMessage` string.
+- `Alert` component renders the error inline below the avatar section without leaving the screen.
+- `Loading` component blocks the screen on initial load when no cached profile is available.
+- Network failures do not clear stored profile data — stale TanStack Query cache keeps previous values visible.
+
+## Navigation Flow
+- Route: `/(authenticated)/profile` (index).
+- Entry: sidebar "Profile" link or header dropdown "View Profile".
+- Pressing "Edit Profile" ➞ `/(authenticated)/profile/edit`.
+- Parent `AuthenticatedLayout` guards this route; unauthenticated users are redirected to `/(public)/login`.
+
+## Future Enhancements
+- Add a "Change Password" button directly on the overview to surface the shortcut more prominently.
 - Display audit history (last login, last password change) once exposed by the API.
-- Consider optimistic updates by writing directly to the profile query cache when backend latency is high.
+- Add a dedicated "Danger Zone" section for account deletion requests.
 - Support camera capture in addition to library selection for the avatar picker.
-- Add password strength indicator for new password field.
-- Add pull-to-refresh to edit profile screen.
+- Add pull-to-refresh to the edit sub-screens.
