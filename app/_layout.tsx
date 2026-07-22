@@ -15,6 +15,7 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { Header } from '@/components/layout/Header';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Footer } from '@/components/layout/Footer';
+import WhatsAppButton from '@/components/ui/WhatsAppButton';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -61,6 +62,7 @@ export default function RootLayout() {
                   </Stack>
                 </View>
                 {/* <Footer /> */}
+                <WhatsAppButton />
                 <StatusBar style="auto" />
               </View>
             </ThemeProvider>
