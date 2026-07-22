@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "SireClient",
+    "name": "LIZEN",
     "slug": "SireClient",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -23,7 +23,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/logo/LIZEN_LOGO.png"
     },
     "plugins": [
       "expo-router",

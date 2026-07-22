@@ -4,8 +4,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { Alert } from '@/components/ui/Alert';
-import { Badge } from '@/components/ui/Badge';
 import { Loading } from '@/components/ui/Loading';
+import StatusBadge from '@/components/ui/StatusBadge';
 import { ThemedView } from '@/components/themed-view';
 import { formatCurrency, formatDate } from '@/utils';
 import {
@@ -51,114 +51,6 @@ export default function InvoiceDetailPage() {
     (error as any)?.response?.data?.message ??
     (error as Error)?.message ??
     'Failed to load invoice details';
-
-  const getStatusVariant = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'paid':
-        return 'success';
-      case 'sent':
-        return 'info';
-      case 'partially_paid':
-        return 'warning';
-      case 'overdue':
-        return 'error';
-      case 'draft':
-        return 'default';
-      case 'cancelled':
-        return 'default';
-      default:
-        return 'default';
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'paid':
-        return 'check-circle';
-      case 'sent':
-        return 'send';
-      case 'partially_paid':
-        return 'account-balance-wallet';
-      case 'overdue':
-        return 'warning';
-      case 'draft':
-        return 'draft';
-      case 'cancelled':
-        return 'cancel';
-      default:
-        return 'receipt';
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'paid':
-        return '#059669';
-      case 'sent':
-        return '#2563eb';
-      case 'partially_paid':
-        return '#f59e0b';
-      case 'overdue':
-        return '#dc2626';
-      case 'draft':
-        return '#6b7280';
-      case 'cancelled':
-        return '#6b7280';
-      default:
-        return '#6b7280';
-    }
-  };
-
-  const getPaymentStatusVariant = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'completed':
-        return 'success';
-      case 'pending':
-        return 'warning';
-      case 'processing':
-        return 'info';
-      case 'failed':
-        return 'error';
-      case 'cancelled':
-        return 'default';
-      default:
-        return 'default';
-    }
-  };
-
-  const getPaymentStatusIcon = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'completed':
-        return 'check-circle';
-      case 'pending':
-        return 'hourglass-empty';
-      case 'processing':
-        return 'sync';
-      case 'failed':
-        return 'error';
-      case 'cancelled':
-        return 'cancel';
-      default:
-        return 'payment';
-    }
-  };
-
-  const getPaymentStatusColor = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'completed':
-        return '#059669';
-      case 'pending':
-        return '#f59e0b';
-      case 'processing':
-        return '#2563eb';
-      case 'failed':
-        return '#dc2626';
-      case 'cancelled':
-        return '#6b7280';
-      default:
-        return '#6b7280';
-    }
-  };
 
   const handleGeneratePDF = async () => {
     setErrorMessage(null);
@@ -236,18 +128,7 @@ export default function InvoiceDetailPage() {
             </Text>
             <View className="flex-row items-center gap-2 flex-wrap">
               {status ? (
-                <Badge
-                  variant={getStatusVariant(status)}
-                  size="md"
-                  icon={
-                    <MaterialIcons
-                      name={getStatusIcon(status) as any}
-                      size={16}
-                      color={getStatusColor(status)}
-                    />
-                  }>
-                  {status.replace('_', ' ').toUpperCase()}
-                </Badge>
+                <StatusBadge status={status} type="invoice-status" />
               ) : null}
               {projectTitle !== 'No Project' ? (
                 <Text className="font-inter text-base text-gray-700 dark:text-gray-300">
@@ -481,18 +362,7 @@ export default function InvoiceDetailPage() {
                               </Text>
                             </View>
                             {paymentStatus ? (
-                              <Badge
-                                variant={getPaymentStatusVariant(paymentStatus)}
-                                size="sm"
-                                icon={
-                                  <MaterialIcons
-                                    name={getPaymentStatusIcon(paymentStatus) as any}
-                                    size={12}
-                                    color={getPaymentStatusColor(paymentStatus)}
-                                  />
-                                }>
-                                {paymentStatus.replace('_', ' ').toUpperCase()}
-                              </Badge>
+                              <StatusBadge status={paymentStatus} type="payment-status" />
                             ) : null}
                           </View>
                         </View>

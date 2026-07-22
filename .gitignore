@@ -12,6 +12,7 @@ expo-env.d.ts
 .vscode/
 .cursor/
 
+
 # Native
 .kotlin/
 *.orig.*

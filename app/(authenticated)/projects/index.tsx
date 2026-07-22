@@ -4,8 +4,8 @@ import { useRouter } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { Alert } from '@/components/ui/Alert';
-import { Badge } from '@/components/ui/Badge';
 import { Loading } from '@/components/ui/Loading';
+import StatusBadge from '@/components/ui/StatusBadge';
 import { ThemedView } from '@/components/themed-view';
 import { formatDate } from '@/utils';
 import { useAuth } from '@/contexts/AuthContext';
@@ -40,73 +40,47 @@ export default function ProjectsPage() {
     (error as Error)?.message ??
     'Failed to load projects';
 
-  const getStatusVariant = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'completed':
-        return 'success';
-      case 'in_progress':
-        return 'info';
-      case 'on_hold':
-        return 'warning';
-      case 'cancelled':
-        return 'error';
-      default:
-        return 'default';
-    }
-  };
-
-  const getPriorityVariant = (priority: string) => {
-    switch (priority?.toLowerCase()) {
-      case 'urgent':
-        return 'error';
-      case 'high':
-        return 'warning';
-      case 'medium':
-        return 'info';
-      case 'low':
-        return 'default';
-      default:
-        return 'default';
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'completed':
-        return 'check-circle';
-      case 'in_progress':
-        return 'play-circle-filled';
-      case 'on_hold':
-        return 'pause-circle-filled';
-      case 'cancelled':
-        return 'cancel';
-      default:
-        return 'schedule';
-    }
-  };
-
-  const getPriorityIcon = (priority: string) => {
-    switch (priority?.toLowerCase()) {
-      case 'urgent':
-        return 'priority-high';
-      case 'high':
-        return 'arrow-upward';
-      case 'medium':
-        return 'remove';
-      case 'low':
-        return 'arrow-downward';
-      default:
-        return 'remove';
-    }
-  };
-
   const handleProjectPress = (projectId: string) => {
     router.push(`/(authenticated)/projects/${projectId}`);
   };
 
-  if (isLoading && !projects.length) {
-    return <Loading fullScreen message="Loading projects..." />;
-  }
+  // Project Skeleton Component
+  const ProjectSkeleton = () => (
+    <View className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+      <View className="gap-4">
+        {/* Header */}
+        <View className="flex-row items-start justify-between gap-3">
+          <View className="flex-1">
+            <View className="h-6 bg-gray-200 rounded mb-2 w-3/4 dark:bg-gray-700" />
+            <View className="h-4 bg-gray-200 rounded w-2/3 dark:bg-gray-700" />
+          </View>
+          <View className="w-6 h-6 bg-gray-200 rounded dark:bg-gray-700" />
+        </View>
+
+        {/* Badges */}
+        <View className="flex-row items-center gap-2">
+          <View className="h-6 bg-gray-200 rounded-full w-20 dark:bg-gray-700" />
+          <View className="h-6 bg-gray-200 rounded-full w-16 dark:bg-gray-700" />
+        </View>
+
+        {/* Progress */}
+        <View className="gap-2">
+          <View className="flex-row items-center justify-between">
+            <View className="h-4 bg-gray-200 rounded w-16 dark:bg-gray-700" />
+            <View className="h-4 bg-gray-200 rounded w-12 dark:bg-gray-700" />
+          </View>
+          <View className="h-2 w-full bg-gray-200 rounded-full dark:bg-gray-700" />
+        </View>
+
+        {/* Dates */}
+        <View className="flex-row items-center gap-4">
+          <View className="h-3 bg-gray-200 rounded w-24 dark:bg-gray-700" />
+          <View className="h-3 bg-gray-200 rounded w-24 dark:bg-gray-700" />
+        </View>
+        <View className="h-3 bg-gray-200 rounded w-32 dark:bg-gray-700" />
+      </View>
+    </View>
+  );
 
   return (
     <ThemedView className="flex-1 bg-slate-50 dark:bg-gray-950">
@@ -129,7 +103,15 @@ export default function ProjectsPage() {
             <Alert variant="error" message={errorMessage} className="w-full" />
           ) : null}
 
-          {!isLoading && projects.length === 0 ? (
+          {isLoading && !projects.length && (
+            <View className="gap-4">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <ProjectSkeleton key={`skeleton-${index}`} />
+              ))}
+            </View>
+          )}
+
+          {!isLoading && projects.length === 0 && (
             <View className="items-center justify-center py-12">
               <MaterialIcons name="folder-open" size={64} color="#9ca3af" />
               <Text className="font-inter text-lg font-semibold text-gray-700 dark:text-gray-300 mt-4">
@@ -139,7 +121,9 @@ export default function ProjectsPage() {
                 You don't have any projects assigned yet.
               </Text>
             </View>
-          ) : (
+          )}
+
+          {!isLoading && projects.length > 0 && (
             <View className="gap-4">
               {projects.map((project: any) => (
                 <Pressable
@@ -163,50 +147,10 @@ export default function ProjectsPage() {
                     {/* Badges */}
                     <View className="flex-row items-center gap-2 flex-wrap">
                       {project.status ? (
-                        <Badge
-                          variant={getStatusVariant(project.status)}
-                          size="sm"
-                          icon={
-                            <MaterialIcons
-                              name={getStatusIcon(project.status) as any}
-                              size={14}
-                              color={
-                                project.status === 'completed'
-                                  ? '#059669'
-                                  : project.status === 'in_progress'
-                                  ? '#2563eb'
-                                  : project.status === 'on_hold'
-                                  ? '#f59e0b'
-                                  : project.status === 'cancelled'
-                                  ? '#dc2626'
-                                  : '#6b7280'
-                              }
-                            />
-                          }>
-                          {project.status.replace('_', ' ').toUpperCase()}
-                        </Badge>
+                        <StatusBadge status={project.status} type="project-status" />
                       ) : null}
                       {project.priority ? (
-                        <Badge
-                          variant={getPriorityVariant(project.priority)}
-                          size="sm"
-                          icon={
-                            <MaterialIcons
-                              name={getPriorityIcon(project.priority) as any}
-                              size={14}
-                              color={
-                                project.priority === 'urgent'
-                                  ? '#dc2626'
-                                  : project.priority === 'high'
-                                  ? '#f59e0b'
-                                  : project.priority === 'medium'
-                                  ? '#2563eb'
-                                  : '#6b7280'
-                              }
-                            />
-                          }>
-                          {project.priority.toUpperCase()}
-                        </Badge>
+                        <StatusBadge status={project.priority} type="priority-status" />
                       ) : null}
                     </View>
 
