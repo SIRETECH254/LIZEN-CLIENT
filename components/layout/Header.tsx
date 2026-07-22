@@ -133,7 +133,7 @@ export function Header({ onToggleSidebar, isSidebarOpen }: HeaderProps) {
           accessibilityElementsHidden
         />
       )}
-      <View className="relative z-20 flex-row items-center justify-between border-b border-gray-200 bg-white px-4 py-3 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+      <View className="relative z-40 flex-row items-center justify-between border-b border-gray-200 bg-white px-4 py-3 shadow-sm dark:border-gray-700 dark:bg-gray-900">
       {/* Left Section: Mobile Menu Toggle + Logo */}
       <View className="flex-row items-center gap-3">
         {/* Mobile Sidebar Toggle Button - Only visible on small screens (lg:hidden) */}
