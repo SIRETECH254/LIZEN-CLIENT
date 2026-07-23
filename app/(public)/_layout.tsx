@@ -11,6 +11,7 @@ export default function PublicLayout() {
       <Stack.Screen name="services" options={{ headerShown: false }} />
       <Stack.Screen name="about" options={{ headerShown: false }} />
       <Stack.Screen name="contact" options={{ headerShown: false }} />
+      <Stack.Screen name="our-work" options={{ headerShown: false }} />
     </Stack>
   );
 }

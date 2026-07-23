@@ -122,7 +122,8 @@ Environment variable: `EXPO_PUBLIC_API_URL` (set in `.env`) is the backend base 
 ## Styling
 
 **Engine:** NativeWind (Tailwind CSS for React Native).  
-**Design tokens source:** `constants/theme.ts` — exports `BrandColors`, `Typography`, `Spacing`, `Fonts`, and `Colors`. Use these when writing JS/TS style objects; use the Tailwind token names below when writing `className` strings.  
+**Tailwind config:** `tailwind.config.js` — single source of truth for all custom tokens (colors, fonts, font sizes, spacing, border radius, shadows). All brand tokens, typography scale, and spacing scale defined here are what NativeWind compiles into utility classes. Read this file before adding or auditing any `className` string.  
+**Design tokens source:** `constants/theme.ts` — exports `BrandColors`, `Typography`, `Spacing`, `Fonts`, and `Colors`. Use these when writing JS/TS style objects; use the Tailwind token names below when writing `className` strings. Token values in `theme.ts` mirror those in `tailwind.config.js` — keep them in sync.  
 **Global utility classes:** `global.css` — defines reusable component-scoped classes (buttons, forms, badges, inputs). Prefer these over inline Tailwind strings for shared UI patterns.
 
 ---
