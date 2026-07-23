@@ -360,7 +360,7 @@ For each handler / derived value:
 ---
 
 ## API Integration
-*(Skip this section if the screen is read-only / uses only TanStack hooks with no mutation.)*
+
 
 For each endpoint called:
 ### `METHOD /path`
